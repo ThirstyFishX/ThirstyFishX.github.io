@@ -12,7 +12,7 @@ const DIAMOND = tip('unique', 'Diamond', '', [['r', 'Unidentified']])
 const boots = [328, 326], robe = [258, 238], diamond = [205, 273]
 const cells = { boots: [293, 291, 70, 70], robe: [222.500, 186.500, 70, 104], diamond: [187.500, 255.500, 35, 35] }
 
-const PRICE = { head: 'head-price', headH: 56, pages: [{ src: 'app-price', h: 978.5 }] }
+const PRICE = { head: 'head-price', headH: 56, pages: [{ src: 'app-price', h: 934 }] }
 const CRAFT = { head: 'head-craft', headH: 99, pages: [{ src: 'app-craft', h: 1424.5 }] }
 const UNID = { head: 'head-price', headH: 56, pages: [{ src: 'app-unid', h: 650 }] }
 const box = { wide: { x: 672, y: 34, w: 540, h: 652 }, mid: { x: 400, y: 22, w: 538, h: 676 }, tall: { x: 10, y: 214, w: 700, h: 676 } }
@@ -46,7 +46,7 @@ function hero(s) {
   s.look([[0, ...far], [1.5, ...focus(boots), 1.5], [8.3, ...focus(robe), 1.1], [15.3, ...tab, 1.1], [18.4, ...near, 1.4], [22.3, ...focus(diamond), 1.1], [28.6, ...far, 0.9]])
   s.cell(...cells.boots, 1.25, 6.9); s.cell(...cells.robe, 8.2, 14.1); s.cell(...cells.diamond, 22.1, 28)
   s.tip(BOOTS, 1.3, 2.55, besideItem(s, boots)); s.tip(ROBE, 8.25, 9.65, besideItem(s, robe)); s.tip(DIAMOND, 22.15, 23.55, besideItem(s, diamond, 46, -60))
-  open(s, PRICE, [{ at: 2.5, y: 93, h: 80 }, { at: 4.700, y: 543, h: 153 }], [2.45, 7])
+  open(s, PRICE, [{ at: 2.5, x: 4, y: 91, w: 463, h: 87 }, { at: 4.700, x: 4, y: 589, w: 463, h: 157 }], [2.45, 7])
   open(s, CRAFT, [{ at: 9.6, x: 10, y: 540, w: 450, h: 224 }, { at: 11.900, x: 10, y: 1046, w: 450, h: 272 }], [9.55, 14.2])
   open(s, UNID, [{ at: 23.5, y: 150, h: 50 }, { at: 25.2, y: 211, h: 359 }], [23.45, 28.1])
   prices(s, 16.6, 21.2)
@@ -58,10 +58,11 @@ function hero(s) {
 function price(s) {
   s.look([[0, ...s.by([525, 346, 1.5], [515, 346, 1.5], [383, 495, 2])]])
   s.cell(...cells.boots, 0.9, 99); s.tip(BOOTS, 1, 2.35, besideItem(s, boots, 46, -150))
-  const w = open(s, PRICE, [{ at: 2.25, y: 93, h: 80 }, { at: 4.8, x: 9, y: 310, w: 452, h: 90 }, { at: 8.6, y: 543, h: 153 }, { at: 12.8, y: 701, h: 230 }], [2.2, 17])
+  // One more mod is ticked and the app sorts what it has; then a listing is opened
+  const w = open(s, { ...PRICE, pages: [...PRICE.pages, { src: 'app-price-tick', h: 1058, from: 6.15 }, { src: 'app-price-open', y: 758, h: 493, from: 13.5 }] }, [{ at: 2.25, x: 4, y: 91, w: 463, h: 87 }, { at: 4.8, x: 16, y: 285, w: 440, h: 305 }, { at: 7, x: 10, y: 596, w: 451, h: 47 }, { at: 9.6, x: 4, y: 650, w: 463, h: 203 }, { at: 13.5, x: 4, y: 759, w: 463, h: 351 }], [2.2, 18.2])
   s.keys([CTRL, 'G'], 2.1, under(s, 190))
-  s.pointer([[0, s.by([120, 640], [90, 640], [600, 300])], [0.95, s.on(...boots), 0.8], [5.9, w.point(35, 383), 0.9], [12.6, w.point(200, 676), 0.9]], [6.1, 12.75])
-  return { length: 17.2, steps: [0, 4.8, 8.6, 12.7], still: [4.2, 7.8, 11.8, 16] }
+  s.pointer([[0, s.by([120, 640], [90, 640], [600, 300])], [0.95, s.on(...boots), 0.8], [5.9, w.point(40, 489), 0.9], [13.3, w.point(202, 782), 0.9], [15, w.point(404, 868), 0.7]], [6.1, 13.45])
+  return { length: 18.4, steps: [0, 4.8, 9.6, 13.4], still: [4.2, 9, 12.4, 17] }
 }
 
 function craft(s) {
