@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affixsmith: crafting helper and price checker for Path of Exile 2</title>
+<meta name="description" content="Free, open-source crafting helper and price checker for Windows. Hover an item in the game, press a key, and see what it's worth and how to make one like it.">
+<meta name="theme-color" content="#0a0908">
+<link rel="canonical" href="https://thirstyfishx.github.io/affixsmith/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Affixsmith">
+<meta property="og:description" content="Free, open-source crafting helper and price checker for Windows.">
+<meta property="og:url" content="https://thirstyfishx.github.io/affixsmith/">
+<meta property="og:image" content="https://thirstyfishx.github.io/affixsmith/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/alegreya-sc-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/stage.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<canvas id="flow" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbeec9"/><stop offset=".4" stop-color="#e9c37a"/><stop offset="1" stop-color="#a87432"/></linearGradient>
+    <symbol id="i-anvil" viewBox="0 0 120 86"><path fill="currentColor" d="M0 20C13 15.5 27 13.5 40 13.5H47V8H120V20.5C107.5 22.5 98 29.5 95 40.5C93 49.5 97 56.5 106.5 60.5C111 62.5 113 65 113 69.5V78H79C78 72 73.5 68.5 67.5 68.5S57 72 56 78H22V69.5C22 65 24 62.5 28.5 60.5C38 56.5 43.5 50 42.5 43C41 34 21 31.5 0 20Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2c-3.17.7-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.03-.7.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.8 10.8 0 0 1 5.72 0c2.18-1.48 3.13-1.17 3.13-1.17.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.35-5.21 5.63.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5.500h18v11H3zM8.500 20.500h7M12 13.500v-5m0 0L9.700 10.800M12 8.500l2.300 2.300"/></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 4.8v14.4L19.5 12z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 4.5v7l9.3 9.3 7.6-7.6-9.3-9.3zM8 8.2h.01"/><circle cx="8" cy="8.4" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m13.2 9.3-8.9 8.9a1.7 1.7 0 0 0 2.4 2.4l8.9-8.9M11 6.2l3-3 7 7-3 3z"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M4.5 6.2c0-1.6 3.4-2.7 7.5-2.7s7.5 1.1 7.5 2.7S16.100 8.900 12 8.900 4.500 7.800 4.500 6.200zm0 0v11.600c0 1.600 3.400 2.700 7.500 2.700s7.500-1.100 7.500-2.700V6.200M4.500 12c0 1.600 3.400 2.700 7.500 2.700s7.500-1.100 7.500-2.700"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 2.800 20.500 9 12 21.200 3.500 9zM3.500 9h17M12 2.800 8.200 9 12 21.200 15.800 9z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="bar-in">
+    <a class="brand" href="#top" aria-label="Affixsmith, to the top"><img src="img/logo.svg" alt="Affixsmith" width="206" height="26"></a>
+    <nav aria-label="Page">
+      <a href="#features">Features</a>
+      <a href="#source">Open source</a>
+      <a href="#allowed">Is it allowed?</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="bar-git" href="https://github.com/ThirstyFishX/affixsmith" aria-label="GitHub"><svg><use href="#i-github"/></svg><span>GitHub</span></a>
+    <a class="bar-get" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="hero-text">
+    <h1>Crafting helper and price checker for Path&nbsp;of&nbsp;Exile&nbsp;2</h1>
+    <p class="lead">Hover an item in the game and press a key. See what it's worth, what it can become and how to get there.</p>
+    <div class="get">
+      <button class="ingot send" type="button"><svg><use href="#i-send"/></svg><span>Send it to your PC</span></button>
+      <div class="split">
+        <a class="ingot" href="https://github.com/ThirstyFishX/affixsmith/releases/latest/download/Affixsmith-Setup.exe"><svg><use href="#i-down"/></svg>Download for Windows</a>
+        <button class="ingot more" type="button" aria-expanded="false" aria-controls="files" aria-label="Other downloads"><svg><use href="#i-caret"/></svg></button>
+        <div class="files" id="files" hidden>
+          <a href="https://github.com/ThirstyFishX/affixsmith/releases/latest/download/Affixsmith-Setup.exe"><b>Setup</b><span>For most people. No admin rights needed, and it keeps itself up to date.</span></a>
+          <a href="https://github.com/ThirstyFishX/affixsmith/releases/latest/download/Affixsmith-win-x64.zip"><b>ZIP</b><span>Nothing to install. Unpack it and start Affixsmith.exe.</span></a>
+          <a href="https://github.com/ThirstyFishX/affixsmith/releases/latest"><b>Release page</b><span>What's new, and checksums to compare your file with.</span></a>
+        </div>
+      </div>
+      <a class="iron" href="https://github.com/ThirstyFishX/affixsmith"><svg><use href="#i-github"/></svg>See the code</a>
+    </div>
+    <p class="fine"><span>Free and open source, no account.<br>For Windows 10 and 11.</span><span>Fan-made. Not affiliated with<br>or endorsed by Grinding Gear Games.</span></p>
+  </div>
+
+  <div class="stage big" data-scene="hero">
+    <div class="view" role="img" aria-label="The game with a stash tab and the inventory open. The mouse goes to an item, a key is pressed, and Affixsmith opens next to it with the price, the ways to craft it, the value of a whole tab, or the Uniques an unidentified item could be.">
+      <div class="world"><img class="shot" src="img/stash-gear.webp" alt="" width="1600" height="900" fetchpriority="high"></div>
+    </div>
+    <i class="frame"></i>
+    <p class="plate" aria-hidden="true"><span>What's it worth?</span></p>
+    <button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="sockets" data-steps="hero">
+    <button type="button"><i><svg><use href="#i-tag"/></svg></i><span>Price</span></button>
+    <button type="button"><i><svg><use href="#i-hammer"/></svg></i><span>Craft</span></button>
+    <button type="button"><i><svg><use href="#i-stack"/></svg></i><span>Stash</span></button>
+    <button type="button"><i><svg><use href="#i-question"/></svg></i><span>Unidentified</span></button>
+  </div>
+  <p class="remark">Pictures from the game. The items it checks here and their prices are examples.</p>
+</section>
+
+<div class="seam" aria-hidden="true"></div>
+
+<section class="features" id="features" aria-label="Features">
+
+  <article class="feature" id="price">
+    <div class="card">
+      <header><h2>Price Check</h2><p>What it's worth</p></header>
+      <p class="keys"><kbd>Ctrl</kbd><kbd>G</kbd> <span>with the mouse on the item</span></p>
+      <ol class="mods" data-steps="price">
+        <li><button type="button"><b>Hover it, press the key</b><span>The app reads the text the game copies for an item. You type nothing.</span></button></li>
+        <li><button type="button"><b>The mods that matter are ticked</b><span>By a guide written by hand. Tick one more or raise a number, and it sorts the listings it already has without a new search.</span></button></li>
+        <li><button type="button"><b>The cheapest listings come first</b><span>They're from the official trade site, and you see them inside the app.</span></button></li>
+        <li><button type="button"><b>Open one and compare it with yours</b><span>The difference to your item is written on every line.</span></button></li>
+      </ol>
+      <p class="flavour">Listings show what sellers ask, not what they get.</p>
+    </div>
+    <div class="stage" data-scene="price">
+      <div class="view" role="img" aria-label="Affixsmith open next to a pair of boots in the stash, showing a price of about 58 Exalted Orbs, the ticked mods and the cheapest listings."><div class="world"><img class="shot" src="img/stash-gear.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+
+  <article class="feature turn" id="craft">
+    <div class="card">
+      <header><h2>Crafting Help</h2><p>How to make one like it</p></header>
+      <p class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd> <span>the game's own copy key</span></p>
+      <ol class="mods" data-steps="craft">
+        <li><button type="button"><b>See how it was most likely made</b><span>A fractured, desecrated or crafted mod, quality, runes: the app names the step behind each mark on the item.</span></button></li>
+        <li><button type="button"><b>Ways to make one, cheapest first</b><span>Orbs, essences and Abyss bones, compared by cost. Runes, the Forgemaster's Bench and the Verisium Anvil have steps of their own.</span></button></li>
+        <li><button type="button"><b>What a step costs and how likely it is</b><span>Follow the plan while you play. The window stays open next to the game.</span></button></li>
+        <li><button type="button"><b>And what to do if it goes wrong</b><span>Each step says what to do next if you get a different mod.</span></button></li>
+      </ol>
+      <p class="flavour">Made for beginners, and it can have gaps. Chances and costs are estimates, because the game doesn't publish the real odds.</p>
+    </div>
+    <div class="stage" data-scene="craft">
+      <div class="view" role="img" aria-label="Affixsmith showing how a rare body armour was made, the ways to make one like it with their cost, and the steps of the cheapest one."><div class="world"><img class="shot" src="img/stash-gear.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+
+  <article class="feature" id="make">
+    <div class="card">
+      <header><h2>Craft It Yourself</h2><p>Try it before you pay for it</p></header>
+      <p class="keys"><span>Gear, jewels, flasks, charms, Tablets, Waystones and Relics</span></p>
+      <ol class="mods" data-steps="make">
+        <li><button type="button"><b>Click the mod you don't like</b><span>You change the item on its own card: remove a mod, replace it or add one.</span></button></li>
+        <li><button type="button"><b>Pick the one you want</b><span>Mods that can't land on this item are listed apart.</span></button></li>
+        <li><button type="button"><b>See if it can be done, and what it costs</b><span>With the steps that get you there and the cost on average.</span></button></li>
+        <li><button type="button"><b>Try the steps on a copy</b><span>Your real item stays where it is.</span></button></li>
+      </ol>
+      <p class="flavour">Check a step in the game before you spend something valuable.</p>
+    </div>
+    <div class="stage" data-scene="make">
+      <div class="view" role="img" aria-label="One mod of the example item is swapped for another in Affixsmith, which then lists the steps and the average cost."><div class="world"><img class="shot" src="img/stash-gear.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+
+  <article class="feature wide" id="stash">
+    <div class="card">
+      <header><h2>In Your Stash</h2><p>Prices on the items themselves</p></header>
+      <p class="keys"><span>A key you pick in Settings</span></p>
+      <p class="flavour">Rare and magic gear is priced one by one with Ctrl+G.</p>
+    </div>
+    <div class="stage big" data-scene="stash">
+      <div class="view" role="img" aria-label="A currency tab in the game. Affixsmith writes the value on every stack and the total at the top left."><div class="world"><img class="shot" src="img/stash-currency.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+    <ol class="mods row" data-steps="stash">
+      <li><button type="button"><b>Open a tab, press your key</b><span>It works for the stash, your inventory and the Favours of a Ritual. The Runeshape list has a key of its own.</span></button></li>
+      <li><button type="button"><b>Every stack shows what it's worth</b><span>For everything that has a list price: orbs, runes, essences, omens and more.</span></button></li>
+      <li><button type="button"><b>The best stack turns green</b><span>And the total of the tab stands at the top left.</span></button></li>
+      <li><button type="button"><b>Uniques are known by their picture</b><span>They get a ~, because their rolls change the price.</span></button></li>
+    </ol>
+  </article>
+
+  <article class="feature turn" id="loot">
+    <div class="card">
+      <header><h2>Loot Filter</h2><p>The one you play with, changed by you</p></header>
+      <p class="keys"><span>The funnel at the top of the window</span></p>
+      <ol class="mods" data-steps="loot">
+        <li><button type="button"><b>Everything looks the same</b><span>Open the filter you already use, or start without one.</span></button></li>
+        <li><button type="button"><b>Hide what isn't worth picking up</b><span>Cheap currency goes away in maps, by your league's prices when you save. You set the limit.</span></button></li>
+        <li><button type="button"><b>Make the good drops stand out</b><span>Color, size, beam and map icon, group by group.</span></button></li>
+        <li><button type="button"><b>Give them a sound of your own</b><span>As mp3, wav or ogg. Then pick Affixsmith as the item filter in the game's options.</span></button></li>
+      </ol>
+      <p class="flavour">Your own filter file is never changed: the app saves a copy. Load it again in the game after every change.</p>
+    </div>
+    <div class="stage" data-scene="loot">
+      <div class="view" role="img" aria-label="Item names lying on a street in the game. The cheap ones disappear and a Divine Orb stands out with its own color and beam."><div class="world"><img class="shot" src="img/street.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+
+  <article class="feature" id="army">
+    <div class="card">
+      <header><h2>Your Army</h2><p>Who goes where in a Conquerors battle</p></header>
+      <p class="keys"><span>A key you pick in Settings. On the map, it compares a mission with your army.</span></p>
+      <ol class="mods" data-steps="army">
+        <li><button type="button"><b>Press it before you place anyone</b><span>And once in your army window before that: the app has to see your troops, and it forgets them when it closes.</span></button></li>
+        <li><button type="button"><b>Same number, same color</b><span>One on the ground, one on the card that belongs there. You place them yourself.</span></button></li>
+        <li><button type="button"><b>Your chances, and whom to kill first</b><span>It plays the battle 160 times and counts how often your troops win on their own.</span></button></li>
+      </ol>
+      <p class="corrupted">Prototype</p>
+      <p class="flavour">New, and it doesn't work perfectly yet. The plan isn't always the best one, a troop can be read wrong, and the chance is an estimate.</p>
+    </div>
+    <div class="stage" data-scene="army">
+      <div class="view" role="img" aria-label="A Conquerors battlefield. Affixsmith puts a number and a color on every place and the same two on the card that belongs there."><div class="world"><img class="shot" src="img/battlefield.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+
+  <article class="feature turn" id="guide">
+    <div class="card">
+      <header><h2>Campaign Guide</h2><p>Acts 1 to 6, stop by stop</p></header>
+      <p class="keys"><span>Turn it on in Settings, under General</span></p>
+      <ol class="mods" data-steps="guide">
+        <li><button type="button"><b>What to do in this area</b><span>A small window opens by itself when you walk in.</span></button></li>
+        <li><button type="button"><b>Permanent bonuses are marked</b><span>Passive points, Spirit and the like. One you walked past stays on top until you go there or the act ends.</span></button></li>
+        <li><button type="button"><b>Where to go next</b><span>Always the next three stops. Each of your characters has its own progress.</span></button></li>
+        <li><button type="button"><b>What you can skip</b><span>So you don't clear an area for nothing.</span></button></li>
+      </ol>
+      <p class="flavour">To know the area you're in, it reads the game's log. That's off until you turn the guide on.</p>
+    </div>
+    <div class="stage" data-scene="guide">
+      <div class="view" role="img" aria-label="A forest area of the campaign with the guide's small window in the corner, listing what to do there and where to go next."><div class="world"><img class="shot" src="img/forest.webp" alt="" width="1600" height="900" loading="lazy"></div></div>
+      <i class="frame"></i><button class="hold" type="button" aria-label="Pause the demo"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </article>
+</section>
+
+<section class="rest" aria-labelledby="rest-h">
+  <img class="rest-bg" src="img/camp.webp" alt="" width="1600" height="900" loading="lazy">
+  <i class="rule" aria-hidden="true"></i>
+  <h2 id="rest-h">Also in the bag</h2>
+  <ul class="bag">
+    <li><i><img src="img/item-lock.webp" alt="" width="108" height="108" loading="lazy"></i><h3>What it can still get</h3><p>Every mod that can still land on your item, tier by tier, and each crafting method with its steps.</p></li>
+    <li><i><img src="img/item-wisdom.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Unidentified Uniques</h3><p>Press the price key on one and see every Unique it could be, with a picture and, if known, a price.</p></li>
+    <li><i><img src="img/item-waystone.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Stash search</h3><p>Pick the mods you want and the ones you don't. You get a short text to paste into the game's search box.</p></li>
+    <li><i><img src="img/item-rune.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Runeshape rewards</h3><p>Each reward in the list gets its price next to it, so you can pick the better one.</p></li>
+    <li><i><img src="img/item-divine.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Price list</h3><p>Look up orbs, essences, omens, gems and Uniques, and see how far their price has moved.</p></li>
+    <li><i><img src="img/item-key.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Hideout key</h3><p>One key types /hideout for you, if you pick one for it. It can't type anything else.</p></li>
+    <li><i><img src="img/item-logbook.webp" alt="" width="108" height="108" loading="lazy"></i><h3>English or Turkish</h3><p>The app and the game's terms each have a language of their own. It reads the game in both.</p></li>
+    <li><i><img src="img/item-whetstone.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Updates itself</h3><p>The setup version gets new versions while the game is closed. Your settings stay.</p></li>
+    <li><i><img src="img/item-annulment.webp" alt="" width="108" height="108" loading="lazy"></i><h3>Report a problem</h3><p>Opens a public form on GitHub with the version and your last item filled in. You need an account there, and you send it yourself.</p></li>
+  </ul>
+</section>
+
+<section class="source" id="source" aria-labelledby="source-h">
+  <div class="source-text">
+    <h2 id="source-h">The code is open.<br>Build your own from it.</h2>
+    <p>All the code of Affixsmith is on GitHub under the MIT license. You don't have to take a website's word for it: read the code, change what you don't like, or use it to build an app of your own.</p>
+    <p>Every release is built by GitHub from that code, not on somebody's PC, and you can check that your file is the one it built.</p>
+    <div class="shell">
+      <p>With <a href="https://nodejs.org/">Node.js</a> 24 or newer:</p>
+      <pre tabindex="0"><code>git clone https://github.com/ThirstyFishX/affixsmith.git
+cd affixsmith
+npm install
+npm start</code></pre>
+      <button class="copy" type="button">Copy</button>
+    </div>
+    <p class="get"><a class="iron" href="https://github.com/ThirstyFishX/affixsmith"><svg><use href="#i-github"/></svg>ThirstyFishX/affixsmith</a> <a class="plain" href="https://github.com/ThirstyFishX">More from ThirstyFishX</a></p>
+    <p class="small">The code is MIT. The data files contain material from PoE2DB and have a license of their own (CC BY-NC-SA 3.0), so they can't be used commercially.</p>
+  </div>
+  <div class="reader">
+    <div class="tabs" role="tablist" aria-label="Pieces of the code">
+      <button role="tab" type="button" aria-selected="true" data-code="0">Connections</button>
+      <button role="tab" type="button" aria-selected="false" data-code="1">Key presses</button>
+      <button role="tab" type="button" aria-selected="false" data-code="2">Cookies</button>
+    </div>
+    <div class="paper" role="tabpanel"><pre tabindex="0"><code id="code"></code></pre></div>
+    <p class="where"><a id="code-link" href="https://github.com/ThirstyFishX/affixsmith/blob/main/src/main/wire.ts">src/main/wire.ts</a> <span id="code-note"></span></p>
+  </div>
+</section>
+
+<section class="allowed" id="allowed" aria-labelledby="allowed-h">
+  <i class="rule" aria-hidden="true"></i>
+  <h2 id="allowed-h">Is it allowed?</h2>
+  <p class="lead">Read this before you install any tool for the game, this one included.</p>
+  <div class="pair">
+    <div>
+      <h3>What it does in the game</h3>
+      <ul class="ticks">
+        <li>It presses the game's copy key for the item under your mouse, once for each press of yours.</li>
+        <li>It types /hideout in the chat and presses Enter, only if you picked a key for that. Enter also sends what you were typing, so finish that first.</li>
+        <li>It takes one picture of the game window when you press the stash, Runeshape or army key, reads it on your PC and throws it away. Only small pictures of the troops and of the mission's name stay in memory until you close the app.</li>
+        <li>It reads the game's log, and only if you turn on the campaign guide.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it never does</h3>
+      <ul class="crosses">
+        <li>Play for you, click for you or press anything on a timer.</li>
+        <li>Read the game's memory or change the game's own files.</li>
+        <li>Ask for your Path of Exile login.</li>
+        <li>Buy anything or message anyone.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="scroll-note">
+    <h3>The one thing you should know about</h3>
+    <p>To show listings inside the app, it sends the trade site the same kind of request the site sends itself. GGG hasn't documented that for other programs. Other well-known price checkers do the same, but that doesn't make it officially allowed. I'd call the risk low. I can't call it zero, and nobody else honestly can.</p>
+    <p>That's why the app asks you once before the first search, and one press is one search at most. If you don't want it at all, choose <b>Open on the site</b> instead: it only opens the official trade site in your browser.</p>
+    <p><a href="https://github.com/ThirstyFishX/affixsmith#is-it-allowed">GGG's rules one by one, and the one it doesn't meet</a></p>
+  </div>
+</section>
+
+<section class="data" id="data" aria-labelledby="data-h">
+  <div>
+    <h2 id="data-h">Your data stays with you</h2>
+    <p>There's no account, no tracking and no server of ours. Your settings are in a folder on your PC, and there's no log of what you do.</p>
+    <p>A price check sends the kind of item, the mods you ticked, your league and the app's version. Your account and your character aren't in it. Every address sees your IP address, as any website does.</p>
+    <p>The app can reach these addresses and no others. With every change to the code, GitHub runs the app for 75 seconds on a clean computer, without a price check, and writes down each address it connects to.</p>
+    <p class="get"><a class="iron" href="https://github.com/ThirstyFishX/affixsmith/blob/main/docs/privacy.md">Check it yourself</a> <a class="plain" href="https://github.com/ThirstyFishX/affixsmith/actions/workflows/privacy.yml">See GitHub's results</a></p>
+  </div>
+  <dl class="hosts">
+    <div><dt>www.pathofexile.com</dt><dd>Listings, only when you check a price. It's the trade site's older address.</dd></div>
+    <div><dt>web.poecdn.com</dt><dd>GGG's public summary of the Currency Exchange</dd></div>
+    <div><dt>api.poe2scout.com</dt><dd>Prices of Uniques and other items</dd></div>
+    <div><dt>repoe-fork.github.io</dt><dd>Pictures of items</dd></div>
+    <div><dt>raw.githubusercontent.com</dt><dd>New craft data, and whether there's a new version</dd></div>
+    <div><dt>github.com<br>release-assets.githubusercontent.com</dt><dd>The new version itself, if you used the setup</dd></div>
+  </dl>
+</section>
+
+<section class="start" aria-labelledby="start-h">
+  <i class="rule" aria-hidden="true"></i>
+  <h2 id="start-h">Three steps and you're in</h2>
+  <ol class="trio">
+    <li><h3>Download and open it</h3><p>Windows will probably warn you the first time. The files aren't signed, because a certificate costs money every year. Click <b>More info</b>, then <b>Run anyway</b>.</p></li>
+    <li><h3>Set the game's window</h3><p>In the game's options, choose <b>Windowed Fullscreen</b> or <b>Windowed</b>. The game's language has to be English or Turkish.</p></li>
+    <li><h3>Hover an item</h3><dl class="keylist"><dt><kbd>Ctrl</kbd> <kbd>G</kbd></dt><dd>its price</dd><dt><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>C</kbd></dt><dd>how to craft it</dd><dt><kbd>Alt</kbd> <kbd>H</kbd></dt><dd>hide or show the window</dd></dl><p class="care">Let go of Ctrl before you click. In a shop Ctrl+click buys, and in your stash it moves the item.</p></li>
+  </ol>
+</section>
+
+<section class="reels" aria-labelledby="reels-h" id="videos">
+  <h2 id="reels-h">See it in short videos</h2>
+  <p class="lead">18 seconds each, on <a href="https://www.instagram.com/tf.affixsmith/">Instagram</a>.</p>
+  <div class="film">
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhRZcYmJ3Iu/" style="--pic: url(../img/forge.webp); --at: 50% 40%; --big: auto 130%"><svg><use href="#i-play"/></svg><span>Why you can check everything</span></a>
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhRcYBKp6k8/" style="--pic: url(../img/battlefield.webp); --at: 24% 60%; --big: auto 150%"><svg><use href="#i-play"/></svg><span>What's new in 0.30.0</span></a>
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhPu7VTJSRk/" style="--pic: url(../img/stash-gear.webp); --at: 24% 46%; --big: auto 250%"><svg><use href="#i-play"/></svg><span>What's it worth?</span></a>
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhPt5WVpgdj/" style="--pic: url(../img/app-craft.webp); --at: 50% 0; --big: 125% auto"><svg><use href="#i-play"/></svg><span>How do you craft this?</span></a>
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhQDglSJQVg/" style="--pic: url(../img/stash-currency.webp); --at: 3% 34%; --big: auto 230%"><svg><use href="#i-play"/></svg><span>How rich are you?</span></a>
+    <a href="https://www.instagram.com/tf.affixsmith/reel/DhPzxi8JQ5j/" style="--pic: url(../img/street.webp); --at: 26% 20%; --big: auto 150%"><svg><use href="#i-play"/></svg><span>Your loot, your rules</span></a>
+  </div>
+  <p class="more-v"><a href="https://www.instagram.com/tf.affixsmith/">All videos</a></p>
+</section>
+
+<section class="faq" id="questions" aria-labelledby="faq-h">
+  <i class="rule" aria-hidden="true"></i>
+  <h2 id="faq-h">Questions</h2>
+  <details><summary>Can I get banned for this?</summary><p>Nobody can promise you that you won't: GGG hasn't approved this app. What it does and doesn't do is written above, and the code is open. If you want to lower the risk, use <b>Open on the site</b> instead of the listings, and switch off <b>The price key copies the item itself</b> in the settings.</p></details>
+  <details><summary>What does it cost?</summary><p>Nothing. There's no paid version and nothing to buy in it.</p></details>
+  <details><summary>Nothing happens when I press the key</summary><p>Set the game to Windowed Fullscreen and its language to English or Turkish, and keep the mouse on the item while you press. If you changed the game's copy key, set it back to Ctrl+Alt+C. If the game runs as administrator, start Affixsmith as administrator too. If it still doesn't react, press <b>Report a problem</b> at the bottom of the window.</p></details>
+  <details><summary>How many prices can I check?</summary><p>You have 12 searches, and one comes back every 15 seconds, up to 26 in five minutes. After 150 in six hours they come back more slowly. The trade site counts everybody on your internet connection together, so you may have to wait sooner. Sorting the listings you already have costs no search.</p></details>
+  <details><summary>A price looks wrong</summary><p>Listings show what sellers ask, not what they get. The price list and the listings also say how old a price is.</p></details>
+  <details><summary>Does it work for Path of Exile&nbsp;1?</summary><p>No.</p></details>
+  <details><summary>How do I remove it?</summary><p>Uninstall it like any other program, or delete its folder if you used the ZIP. If you saved a loot filter, press <b>Remove</b> there first. If you want the settings gone too, delete the folder <code>%APPDATA%\affixsmith</code>.</p></details>
+  <p class="more-q"><a href="https://github.com/ThirstyFishX/affixsmith#questions">More answers on GitHub</a></p>
+</section>
+
+<section class="last" id="download" aria-labelledby="last-h">
+  <img class="last-bg" src="img/forge.webp" alt="" width="2000" height="1125" loading="lazy">
+  <div class="last-in">
+    <h2 id="last-h">Try it on your next drop</h2>
+    <div class="get">
+      <button class="ingot send" type="button"><svg><use href="#i-send"/></svg><span>Send it to your PC</span></button>
+      <a class="ingot" href="https://github.com/ThirstyFishX/affixsmith/releases/latest/download/Affixsmith-Setup.exe"><svg><use href="#i-down"/></svg>Download the setup</a>
+      <a class="iron" href="https://github.com/ThirstyFishX/affixsmith/releases/latest/download/Affixsmith-win-x64.zip"><svg><use href="#i-down"/></svg>ZIP, nothing to install</a>
+    </div>
+    <p class="fine">Free and open source. Windows 10 and 11.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <img src="img/logo.svg" alt="Affixsmith" width="206" height="26" loading="lazy">
+    <nav aria-label="Links">
+      <a href="https://github.com/ThirstyFishX/affixsmith">Code on GitHub</a>
+      <a href="https://github.com/ThirstyFishX/affixsmith/releases">All versions</a>
+      <a href="https://github.com/ThirstyFishX/affixsmith/issues/new/choose">Report a bug or an idea</a>
+      <a href="https://github.com/ThirstyFishX/affixsmith/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/ThirstyFishX/affixsmith/blob/main/docs/privacy.md">Privacy</a>
+      <a href="https://www.instagram.com/tf.affixsmith/">Instagram</a>
+    </nav>
+    <p>This is a fan-made project. It isn't affiliated with or endorsed by Grinding Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games. Item names, texts and pictures belong to them. The pictures of the game on this page come from their press kits, their shop and their announcement page. Some were changed for the demos.</p>
+    <p>This page sets no cookies and counts no visitors. It's hosted by GitHub, which sees your IP address, as any website does.</p>
+  </div>
+</footer>
+</body>
+</html>
